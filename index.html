@@ -1,0 +1,364 @@
+<!doctype html><html lang="fr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Bunker 2027</title><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Même mécanique et même style qu'Isoloir 2027 : pile de cartes à balayer, trois boutons, classement final. */
+:root{
+  --bg:#ECEBF6;--surface:#FFFFFF;--ink:#16152E;--muted:#65637F;--line:#D8D6EA;
+  --yes:#0B8A5F;--no:#D93C4A;--skip:#5B4FE0;--tint-l:86%;--tint-s:85%;
+  --shadow:0 18px 40px -18px rgba(40,30,110,.35),0 2px 6px rgba(40,30,110,.08);
+  --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --f-body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E0D1B;--surface:#1A1930;--ink:#F1F0FF;--muted:#A19FBE;--line:#2D2B49;
+    --yes:#35D39B;--no:#FF7080;--skip:#A9A0FF;--tint-l:26%;--tint-s:55%;
+    --shadow:0 18px 40px -18px rgba(0,0,0,.7),0 2px 6px rgba(0,0,0,.4);color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E0D1B;--surface:#1A1930;--ink:#F1F0FF;--muted:#A19FBE;--line:#2D2B49;
+  --yes:#35D39B;--no:#FF7080;--skip:#A9A0FF;--tint-l:26%;--tint-s:55%;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.7),0 2px 6px rgba(0,0,0,.4);color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--skip);outline-offset:3px}
+.app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column}
+.screen[hidden]{display:none!important}
+.top{display:flex;align-items:center;gap:12px;padding:14px 0 10px}
+.brand{font-family:var(--f-display);font-weight:800;font-size:18px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.brand i{width:12px;height:12px;border-radius:50%;background:conic-gradient(var(--skip),var(--yes),var(--no),var(--skip));display:inline-block}
+.count{margin-left:auto;font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:6px}
+.bar b{display:block;height:100%;width:0;background:var(--ink);border-radius:4px;transition:width .35s ease}
+.intro{justify-content:center;gap:26px;padding:20px 0 28px;overflow-y:auto}
+.intro h1{font-family:var(--f-display);font-weight:800;font-size:clamp(46px,14vw,68px);line-height:.95;letter-spacing:-.035em;margin:0;text-wrap:balance}
+.intro h1 span{display:block;color:var(--skip)}
+.intro p{margin:0;color:var(--muted);max-width:40ch}
+.legend{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow);font-weight:600}
+.legend .g{font-family:var(--f-mono);font-size:20px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff}
+.g.y{background:var(--yes)}.g.n{background:var(--no)}.g.s{background:var(--skip)}
+.legend small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.cta{border:0;background:var(--ink);color:var(--bg);font-family:var(--f-display);font-weight:700;font-size:18px;padding:16px 24px;border-radius:999px;align-self:flex-start;transition:transform .15s}
+.cta:active{transform:scale(.97)}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.ctas .cta{border-radius:22px;padding:12px 22px;text-align:left}
+.cta small{display:block;font-family:var(--f-body);font-weight:400;font-size:12px;opacity:.7}
+.fine{font-size:12.5px;color:var(--muted)}
+.stage{flex:1;min-height:0;position:relative;padding:8px 0 4px;display:flex;justify-content:center}
+.deck{position:relative;width:100%;max-width:420px;height:100%;max-height:560px;margin:auto 0}
+.card{position:absolute;inset:0;background:var(--surface);border-radius:28px;box-shadow:var(--shadow);
+  padding:22px 22px 24px;display:flex;flex-direction:column;gap:14px;overflow:hidden;
+  background-image:radial-gradient(120% 70% at 100% 0%,hsl(var(--h) var(--tint-s) var(--tint-l)),transparent 65%);
+  user-select:none;-webkit-user-select:none;touch-action:none;will-change:transform}
+.card.under{pointer-events:none}
+.card.top{cursor:grab}.card.top:active{cursor:grabbing}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tag{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;background:var(--surface);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+.num{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.q{font-family:var(--f-display);font-weight:700;font-size:clamp(25px,7vw,33px);line-height:1.12;letter-spacing:-.025em;margin:auto 0 0;text-wrap:balance}
+.ctx{margin:0;color:var(--muted);font-size:14.5px;min-height:3em}
+.stamp{position:absolute;font-family:var(--f-display);font-weight:800;font-size:26px;letter-spacing:.04em;text-transform:uppercase;
+  padding:6px 14px;border:4px solid currentColor;border-radius:12px;opacity:0;pointer-events:none;background:var(--surface)}
+.stamp.y{color:var(--yes);top:70px;left:20px;transform:rotate(-12deg)}
+.stamp.n{color:var(--no);top:70px;right:20px;transform:rotate(12deg)}
+.stamp.s{color:var(--skip);top:64px;left:50%;margin-left:-80px;width:160px;text-align:center;font-size:21px}
+.controls{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px))}
+.rb{width:64px;height:64px;border-radius:50%;border:0;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;transition:transform .15s}
+.rb:active{transform:scale(.92)}
+.rb svg{width:28px;height:28px;stroke-width:3;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.rb.n{color:var(--no)}.rb.y{color:var(--yes)}.rb.s{color:var(--skip);width:54px;height:54px}
+.rb.u{width:44px;height:44px;color:var(--muted)}.rb.u svg{width:20px;height:20px}
+.rb:disabled{opacity:.35}
+.hint{text-align:center;font-family:var(--f-mono);font-size:11px;color:var(--muted);letter-spacing:.04em;padding-bottom:2px}
+.results{overflow-y:auto;overflow-x:hidden;padding:18px 0 40px;gap:18px;-webkit-overflow-scrolling:touch}
+.reveal{background:var(--ink);color:var(--bg);border-radius:28px;padding:26px 22px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
+.reveal .eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.reveal .big{font-family:var(--f-display);font-weight:800;font-size:clamp(66px,22vw,104px);line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.reveal .big sup{font-size:.4em;vertical-align:top;letter-spacing:0;margin-left:2px}
+.reveal h2{font-family:var(--f-display);font-weight:700;font-size:28px;line-height:1.1;margin:8px 0 0;letter-spacing:-.02em}
+.reveal p{margin:0;opacity:.75;font-size:14.5px}
+.reveal .quip{opacity:1;font-style:italic;margin-top:6px}
+.sec{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:6px 0 -6px}
+.list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.c{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.c summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:14px 16px}
+.c summary::-webkit-details-marker{display:none}
+.rank{font-family:var(--f-mono);font-size:12px;color:var(--muted);width:20px}
+.who{min-width:0}
+.who b{font-family:var(--f-display);font-weight:700;font-size:17px;display:block;letter-spacing:-.01em}
+.who span{font-size:13px;color:var(--muted)}
+.who i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--dot)}
+.pc{font-family:var(--f-display);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.meter{grid-column:2 / 4;height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:var(--dot);border-radius:8px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.det{border-top:1px solid var(--line);padding:6px 16px 14px;display:grid;gap:2px}
+.row{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:13.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border:0}
+.row em{font-style:normal;font-family:var(--f-mono);font-weight:700}
+.ok{color:var(--yes)}.ko{color:var(--no)}.mid{color:var(--muted)}
+.sub{color:var(--muted);font-size:12px;display:block}
+.again{align-self:flex-start;border:1.5px solid var(--ink);background:transparent;font-family:var(--f-display);font-weight:700;padding:12px 20px;border-radius:999px}
+@media (max-height:640px){.q{font-size:23px}.rb{width:54px;height:54px}.ctx{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style></head><body>
+
+<div class="app">
+  <section class="screen intro" id="intro">
+    <div class="brand"><i></i>Bunker 2027</div>
+    <h1>Quel dictateur<span>sommeille en vous&nbsp;?</span></h1>
+    <p>Des décrets odieux, sans noms ni moustaches. Vous tranchez d'un geste, votre tyran préféré se révèle à la fin.</p>
+    <ul class="legend">
+      <li><span class="g y">→</span><div>Glissez à droite<small>Je décrète</small></div></li>
+      <li><span class="g n">←</span><div>Glissez à gauche<small>Au cachot, cette idée</small></div></li>
+      <li><span class="g s">↑</span><div>Glissez vers le haut<small>Je m'abstiens (prudent)</small></div></li>
+    </ul>
+    <div class="ctas">
+      <button class="cta" data-n="20" type="button">Coup d'État<small>20 décrets</small></button>
+      <button class="cta" data-n="35" type="button">Régime<small>35 décrets</small></button>
+      <button class="cta" data-n="999" type="button">Règne à vie<small id="allN">tous</small></button>
+    </div>
+    <p class="fine">Satire. Aucun dictateur n'a été consulté, et aucun n'est à imiter. Les anecdotes sont tirées de faits réels, de légendes tenaces ou de la propagande officielle elle-même.</p>
+  </section>
+
+  <section class="screen" id="play" hidden>
+    <div class="top"><div class="brand"><i></i>Bunker 2027</div><div class="count" id="count">1 / 30</div></div>
+    <div class="bar"><b id="prog"></b></div>
+    <div class="stage"><div class="deck" id="deck" aria-live="polite"></div></div>
+    <div class="controls">
+      <button class="rb u" id="undo" type="button" aria-label="Revenir en arrière"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button class="rb n" id="bn" type="button" aria-label="Au cachot"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="rb s" id="bs" type="button" aria-label="Je m'abstiens"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      <button class="rb y" id="by" type="button" aria-label="Je décrète"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button>
+    </div>
+    <div class="hint">← AU CACHOT · ↑ ABSTENTION · DÉCRÉTÉ →</div>
+  </section>
+
+  <section class="screen results" id="res" hidden></section>
+</div>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;600&display=swap">
+
+<script>
+{
+/* Ordre : Napoléon, Louis XIV, Staline, Mussolini, Kim Jong-un, Kadhafi, Ceaușescu, Turkménbachi, Caligula, Castro
+   1 = l'aurait signé, -1 = jamais de la vie, 0 = indifférent */
+const CANDS=[
+  {n:"Napoléon Bonaparte",p:"Empereur des Français",c:"#2B4FC4",q:"Petit de taille, immense d'ego. Vous rédigez un code civil entre deux invasions."},
+  {n:"Louis XIV",p:"Roi-Soleil",c:"#C9A227",q:"L'État, c'est vous. Et la chaise percée aussi."},
+  {n:"Joseph Staline",p:"Petit père des peuples",c:"#B3202A",q:"Vous retouchez les photos de groupe avec une gomme très efficace."},
+  {n:"Benito Mussolini",p:"Duce",c:"#7A5A3A",q:"Torse nu, menton levé, balcon réservé. Les trains, eux, n'ont jamais été aussi ponctuels (paraît-il)."},
+  {n:"Kim Jong-un",p:"Leader suprême",c:"#E06A1E",q:"Onze trous en un, une coupe de cheveux pour tous et un missile pour le dessert."},
+  {n:"Mouammar Kadhafi",p:"Guide de la Révolution",c:"#2FA84F",q:"Tente bédouine, garde d'amazones et discours fleuve : votre style ne passe pas inaperçu."},
+  {n:"Nicolae Ceaușescu",p:"Génie des Carpates",c:"#13A4B8",q:"Un palais géant, une épouse ministre et un dernier balcon qui a mal tourné."},
+  {n:"Saparmourat Niazov",p:"Turkménbachi, Père de tous les Turkmènes",c:"#8B5CF6",q:"Statue tournante en or, mois rebaptisés et Journée du melon. Le génie de l'absurde."},
+  {n:"Caligula",p:"Empereur romain",c:"#9C2A6E",q:"Votre cheval siège au Sénat et vous avez vaincu la mer. Personne n'ose vous contredire."},
+  {n:"Fidel Castro",p:"Comandante",c:"#6B7A2E",q:"Cigare, treillis et discours de quatre heures. Six cents tentatives d'assassinat n'y ont rien fait."}
+];
+const T={ego:["Culte de la personnalité",45],ins:["Institutions",250],gue:["Armée",0],pre:["Propagande",205],cul:["Culture",285],mod:["Style",330],eco:["Économie",140],fam:["Famille",22],spo:["Sport",100],div:["Divinité",48]};
+const Q=[
+ ["ego","Une statue de moi sur chaque rond-point. Celui qui la tague finit coulé dans le socle.","Les ronds-points sont déjà là, autant les rentabiliser.",[1,1,1,1,1,0,1,1,1,-1]],
+ ["ego","Une statue en or qui pivote vers le soleil, financée avec vos retraites.","Achgabat l'a fait. Pourquoi pas Clermont-Ferrand ?",[0,1,-1,0,0,0,0,1,1,-1]],
+ ["ego","Rebaptiser les mois avec les prénoms de ma famille. Se tromper de mois : dix ans de prison.","Janvier devient « Maman ». Personne n'ose protester.",[0,0,-1,0,0,1,0,1,1,-1]],
+ ["ego","Ovation debout à chacun de mes discours. Le premier qui arrête d'applaudir disparaît.","Sous Staline, un directeur d'usine aurait été arrêté pour s'être assis le premier, au bout de onze minutes.",[0,0,1,0,1,0,1,1,0,0]],
+ ["ego","Faire mes discours depuis un balcon. Et garder un hélicoptère sur le toit, on ne sait jamais.","Bucarest, 21 décembre 1989 : la foule a sifflé.",[1,1,0,1,0,0,1,0,0,0]],
+ ["ego","Poser torse nu en pleine moisson pendant que le pays crève de faim.","",[0,-1,1,1,0,0,0,0,0,1]],
+ ["ins","49.3 à l'infini. Les députés qui râlent iront voter en Sibérie.","",[1,1,1,1,1,0,1,1,1,0]],
+ ["ins","Nommer mon cheval sénateur. Il est plus intelligent que la moitié de l'hémicycle.","",[0,0,-1,-1,0,0,0,0,1,-1]],
+ ["ins","Gagner avec 99,8 %. On retrouvera les 0,2 % restants.","",[1,0,1,1,1,0,1,1,0,0]],
+ ["ins","Dissoudre l'Assemblée. Et les députés aussi, si possible.","",[1,1,1,1,0,1,1,1,1,0]],
+ ["ins","Remplacer les manifs par des défilés de soutien. Les absents sont notés, les tièdes aussi.","",[0,0,1,1,1,1,1,1,0,1]],
+ ["ins","Purger mon propre gouvernement tous les deux ans. Par hygiène.","En 1937-1938, la majorité du Comité central soviétique de 1934 a été fusillée.",[0,0,1,0,1,1,1,1,1,1]],
+ ["ins","Faire exécuter mon oncle, accusé entre autres d'avoir applaudi trop mollement.","Pyongyang, 2013. L'acte d'accusation le mentionnait vraiment.",[0,0,0,0,1,0,0,0,0,0]],
+ ["ins","Des procès où l'accusé lit lui-même ses aveux, avec beaucoup d'émotion.","",[0,0,1,0,1,0,0,0,0,1]],
+ ["ins","Supprimer le gouvernement : le peuple décide, et le peuple, c'est moi.","C'était le principe de la « Jamahiriya ».",[0,0,0,0,0,1,0,0,0,0]],
+ ["gue","Envahir la Russie en hiver, avec des soldats en sandales.","",[1,0,-1,1,-1,0,-1,-1,0,-1]],
+ ["gue","Déclarer la guerre à la mer, et faire exécuter les généraux qui pouffent.","Selon Suétone, on a ramassé des coquillages comme butin.",[0,0,0,0,0,0,0,0,1,0]],
+ ["gue","Tirer des missiles au-dessus du Japon, juste pour voir si ça porte.","",[0,0,0,0,1,0,0,0,0,0]],
+ ["gue","Une garde rapprochée de quarante amazones armées et maquillées.","",[0,0,0,0,0,1,0,0,0,0]],
+ ["gue","Signer un pacte avec le pire salaud d'Europe, puis tomber des nues quand il m'envahit.","",[0,0,1,0,0,0,0,0,0,0]],
+ ["gue","Envoyer mes opposants dans un camp à 3 000 km. Avec un pull, je ne suis pas un monstre.","",[0,0,1,1,1,0,0,0,0,1]],
+ ["gue","Un défilé militaire par semaine. Celui qui marche faux passe la semaine suivante au trou.","",[1,1,1,1,1,1,1,1,0,1]],
+ ["pre","Effacer des photos les camarades fusillés. Puis effacer le photographe.","",[0,0,1,0,1,0,1,0,0,0]],
+ ["pre","Un discours de sept heures. Celui qui s'endort se réveille au cachot.","Le record à l'ONU est de 4 h 29. Il faut viser plus haut.",[0,0,0,1,0,1,0,0,0,1]],
+ ["pre","Interdire de rire pendant le deuil national. Les contrevenants rejoignent le défunt.","",[0,0,0,0,1,0,0,0,0,0]],
+ ["pre","Décréter qu'il n'y a pas de famine. Ceux qui meurent de faim sont des menteurs.","",[0,0,1,0,1,0,1,0,0,0]],
+ ["pre","Une seule chaîne de télé, deux heures par jour, avec moi en boucle.","Roumanie, années 1980.",[1,1,1,1,1,1,1,1,0,1]],
+ ["cul","Mon livre est sacré : le lire trois fois ouvre le paradis. Ne pas le lire ouvre une cellule.","Niazov affirmait la première partie pour son « Ruhnama ».",[1,0,1,0,1,1,0,1,0,0]],
+ ["cul","Interdire le playback. Les chanteurs qui trichent iront chanter juste en prison.","",[0,0,0,0,0,0,0,1,0,0]],
+ ["cul","Fermer tous les hôpitaux hors de la capitale. Les malades n'ont qu'à venir à pied.","Turkménistan, 2005.",[0,0,0,0,0,0,0,1,0,0]],
+ ["cul","Bannir les chiens de la capitale parce que leur odeur m'insupporte.","",[0,0,0,0,0,0,0,1,0,0]],
+ ["cul","Instaurer une Journée nationale du melon. Ne pas aimer le melon devient suspect.","",[0,0,0,0,0,0,0,1,0,0]],
+ ["cul","Faire danser la cour pendant que je joue le soleil. Les mauvais danseurs partent aux galères.","",[0,1,0,0,0,0,0,0,1,0]],
+ ["mod","Une seule coupe de cheveux autorisée : la mienne. Les rebelles seront rasés. Entièrement.","",[0,1,0,0,1,0,0,1,0,0]],
+ ["mod","Porter une perruque de cinquante centimètres. Celui qui rit, on lui coupe la sienne. Avec la tête.","",[0,1,0,0,0,0,0,0,1,0]],
+ ["mod","Le treillis comme tenue unique, même au mariage de ma fille. Même à mon enterrement.","",[0,0,1,0,0,0,0,0,0,1]],
+ ["mod","Recevoir les chefs d'État en tunique léopard et planter ma tente dans leurs jardins.","Paris, décembre 2007.",[0,0,0,0,0,1,0,0,1,0]],
+ ["mod","Une moustache réglementaire. Les imberbes sont fichés.","",[0,0,1,1,0,0,0,0,0,0]],
+ ["mod","Recevoir les ministres sur ma chaise percée et leur faire commenter le résultat.","",[0,1,0,0,0,0,0,0,1,0]],
+ ["eco","Les trains arrivent à l'heure. Les cheminots grévistes, eux, n'arrivent plus nulle part.","",[0,0,1,1,0,0,0,0,0,0]],
+ ["eco","Nationaliser les boulangeries. Le pain sera gratuit, quand il y en aura.","",[-1,0,1,0,1,1,1,0,0,1]],
+ ["eco","Raser un quartier historique entier pour bâtir mon palais. Les habitants ? Qu'ils dorment dehors.","Bucarest, années 1980 : le palais du Parlement.",[0,1,0,0,1,0,1,1,1,-1]],
+ ["eco","Réquisitionner tout le blé des paysans, puis les accuser de sabotage quand ils meurent.","",[0,0,1,0,1,0,1,0,0,0]],
+ ["eco","Électricité, gaz et sel gratuits pour tous. La liberté, en revanche, est payante.","",[0,0,0,0,0,1,0,1,0,1]],
+ ["eco","Vendre la Louisiane pour payer la prochaine guerre. Les colons, on les prévient après.","",[1,0,0,0,0,0,0,0,0,0]],
+ ["eco","Exonérer la noblesse d'impôts. Le peuple paiera, ou mangera de la brioche.","",[0,1,-1,0,-1,-1,-1,0,1,-1]],
+ ["eco","Imposer quatre enfants par femme et faire contrôler les grossesses au travail par l'État.","Roumanie, décret 770 : examens gynécologiques sur le lieu de travail.",[0,0,1,1,0,0,1,0,0,0]],
+ ["fam","Mon fils me succédera. Ses frères auront un accident. Un accident très bien organisé.","",[1,1,-1,-1,1,1,1,0,1,1]],
+ ["fam","Nommer ma femme docteure en chimie. Elle ne sait pas écrire « molécule », mais qui va le lui dire ?","",[0,0,0,0,0,0,1,0,0,0]],
+ ["fam","Donner le nom de ma mère au pain. Dire « pain » sans respect devient un blasphème.","Au Turkménistan, le mot « pain » a bien été remplacé par son prénom.",[0,0,0,0,0,0,0,1,0,0]],
+ ["spo","Réussir onze trous en un dès ma première partie de golf. Le caddie qui doute est enterré dans le bunker.","",[0,0,0,0,1,0,0,0,0,0]],
+ ["spo","Gagner la Coupe du monde à domicile. Les arbitres sont prévenus, leurs familles aussi.","Italie, 1934.",[0,0,0,1,1,1,0,0,0,0]],
+ ["spo","Envoyer l'équipe nationale à la mine si elle perd.","",[0,0,0,0,1,1,0,0,0,0]],
+ ["spo","Décréter chaque lancer « strike ». L'arbitre qui conteste part couper la canne à sucre.","",[0,0,0,0,0,0,0,0,0,1]],
+ ["spo","Survivre à des centaines de tentatives d'assassinat, dont un cigare piégé.","",[1,0,0,-1,0,0,-1,0,-1,1]],
+ ["div","Me proclamer dieu vivant et remplacer la tête des statues des autres dieux par la mienne.","Caligula, selon Suétone.",[0,1,0,0,1,0,0,1,1,0]],
+ ["div","Me couronner moi-même devant le pape, histoire qu'il comprenne qui commande.","",[1,0,0,0,0,0,0,0,1,0]],
+ ["div","Dormir quatre heures par nuit et faire réveiller mes ministres toutes les deux heures.","",[1,0,1,0,0,0,0,0,0,1]],
+ ["div","L'État, c'est moi. Et vous, vous êtes à moi aussi.","",[1,1,1,1,1,1,1,1,1,0]]
+];
+
+const $=s=>document.querySelector(s);
+const deck=$("#deck"),intro=$("#intro"),play=$("#play"),res=$("#res");
+let order=[],idx=0,answers=[],busy=false,size=35;
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(n){if(typeof n==="number")size=n;
+  order=shuffle(Q.map((_,i)=>i)).slice(0,size);idx=0;answers=[];busy=false;
+  intro.hidden=true;res.hidden=true;play.hidden=false;render();
+}
+function cardEl(qi,pos){
+  const q=Q[qi],t=T[q[0]];
+  const el=document.createElement("div");
+  el.className="card "+(pos===0?"top":"under");
+  el.style.setProperty("--h",t[1]);
+  if(pos>0){el.style.transform=`translateY(${pos*10}px) scale(${1-pos*.04})`;el.style.opacity=pos>1?.6:1;el.style.zIndex=10-pos}
+  else el.style.zIndex=10;
+  el.innerHTML=`<div class="meta"><span class="tag">${t[0]}</span><span class="num">${String(idx+1).padStart(2,"0")}/${order.length}</span></div>
+    <h2 class="q">${q[1]}</h2><p class="ctx">${q[2]||""}</p>
+    <span class="stamp y">Décrété</span><span class="stamp n">Au cachot</span><span class="stamp s">Abstention</span>`;
+  return el;
+}
+function render(){
+  if(idx>=order.length)return showResults();
+  deck.innerHTML="";
+  for(let p=Math.min(2,order.length-idx-1);p>=0;p--)deck.appendChild(cardEl(order[idx+p],p));
+  $("#count").textContent=`${idx+1} / ${order.length}`;
+  $("#prog").style.width=(idx/order.length*100)+"%";
+  $("#undo").disabled=answers.length===0;
+  drag(deck.lastElementChild);
+}
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+function stamps(el,dx,dy){
+  const up=dy<0&&Math.abs(dy)>Math.abs(dx);
+  el.querySelector(".y").style.opacity=up?0:clamp(dx/110);
+  el.querySelector(".n").style.opacity=up?0:clamp(-dx/110);
+  el.querySelector(".s").style.opacity=up?clamp(-dy/110):0;
+}
+function drag(el){
+  let sx=0,sy=0,dx=0,dy=0,on=false;
+  el.addEventListener("pointerdown",e=>{if(busy)return;on=true;sx=e.clientX;sy=e.clientY;el.setPointerCapture(e.pointerId);el.style.transition="none"});
+  el.addEventListener("pointermove",e=>{
+    if(!on)return;dx=e.clientX-sx;dy=e.clientY-sy;
+    el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;stamps(el,dx,dy);
+  });
+  const end=()=>{
+    if(!on)return;on=false;
+    const up=dy<-100&&Math.abs(dy)>Math.abs(dx);
+    if(up)return answer(0);
+    if(dx>100)return answer(1);
+    if(dx<-100)return answer(-1);
+    el.style.transition="transform .3s cubic-bezier(.2,.9,.3,1.2)";el.style.transform="";stamps(el,0,0);dx=dy=0;
+  };
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+}
+function answer(v){
+  if(busy||idx>=order.length)return;busy=true;
+  const el=deck.lastElementChild;
+  el.style.transition="transform .36s cubic-bezier(.5,0,.8,.4),opacity .36s";
+  const W=innerWidth*1.3,H=innerHeight;
+  el.querySelector(v===1?".y":v===-1?".n":".s").style.opacity=1;
+  el.style.transform=v===1?`translate(${W}px,40px) rotate(24deg)`:v===-1?`translate(${-W}px,40px) rotate(-24deg)`:`translate(0,${-H}px)`;
+  el.style.opacity=0;
+  setTimeout(()=>{answers.push({q:order[idx],v});idx++;busy=false;render()},300);
+}
+function undo(){
+  if(busy||!answers.length)return;
+  const a=answers.pop();idx--;
+  if(res.hidden===false){res.hidden=true;play.hidden=false}
+  render();
+  const el=deck.lastElementChild;
+  el.style.transition="none";el.style.transform=a.v===1?"translateX(120%)":a.v===-1?"translateX(-120%)":"translateY(-120%)";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition="transform .35s cubic-bezier(.2,.9,.3,1)";el.style.transform=""}));
+}
+/* Score : accord = 1, position indifférente = 0,5, désaccord = 0 */
+function score(ci){
+  let s=0,n=0;
+  for(const a of answers){
+    if(a.v===0)continue;n++;
+    const p=Q[a.q][3][ci];
+    s+=p===0?.5:(p*a.v>0?1:0);
+  }
+  return n?s/n:null;
+}
+function showResults(){
+  play.hidden=true;res.hidden=false;res.scrollTop=0;
+  const given=answers.filter(a=>a.v!==0).length;
+  if(!given){
+    res.innerHTML=`<div class="reveal"><span class="eyebrow">Résultat</span><h2>Démocrate suspect</h2><p>Vous vous êtes abstenu sur tous les décrets. Le régime vous a à l'œil. Recommencez en tranchant un peu.</p></div><button class="again" id="again" type="button">Recommencer</button>`;
+    $("#again").onclick=()=>start();return;
+  }
+  const rows=CANDS.map((c,i)=>({...c,i,s:score(i)})).sort((a,b)=>b.s-a.s);
+  const top=rows[0],pc=Math.round(top.s*100);
+  const mark=(a,p)=>p===0?["≈","mid","indifférent"]:(p*a.v>0?["✓","ok","même avis que vous"]:["✗","ko","avis opposé"]);
+  res.innerHTML=`
+    <div class="reveal">
+      <span class="eyebrow">Votre dictateur préféré</span>
+      <div class="big"><span id="bigpc">0</span><sup>%</sup></div>
+      <h2>${top.n}</h2>
+      <p>${top.p} · en phase sur ${answers.filter(a=>a.v!==0&&Q[a.q][3][top.i]*a.v>0).length} de vos ${given} décrets</p>
+      <p class="quip">${top.q}</p>
+    </div>
+    <div class="sec">Classement du Politburo</div>
+    <ul class="list">${rows.map((r,k)=>`
+      <li><details class="c" style="--dot:${r.c}" ${k===0?"open":""}>
+        <summary><span class="rank">${k+1}</span>
+          <span class="who"><b>${r.n}</b><span><i></i>${r.p}</span></span>
+          <span class="pc">${Math.round(r.s*100)}%</span>
+          <span class="meter"><b data-w="${Math.round(r.s*100)}"></b></span></summary>
+        <div class="det">${answers.filter(a=>a.v!==0).map(a=>{const m=mark(a,Q[a.q][3][r.i]);return `<div class="row"><em class="${m[1]}" title="${m[2]}">${m[0]}</em><div>${Q[a.q][1]}<span class="sub">Vous : ${a.v===1?"décrété":"au cachot"}</span></div></div>`}).join("")}</div>
+      </details></li>`).join("")}</ul>
+    <p class="fine">✓ il aurait signé comme vous · ✗ il aurait fait l'inverse · ≈ il s'en moque (compte pour moitié). Les abstentions ne comptent pas. Résultat parfaitement truqué, comme il se doit.</p>
+    <button class="again" id="again" type="button">Nouveau coup d'État</button>`;
+  $("#again").onclick=()=>start();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>res.querySelectorAll(".meter b").forEach(b=>b.style.width=b.dataset.w+"%")));
+  const big=$("#bigpc"),t0=performance.now();
+  (function tick(t){const k=clamp((t-t0)/900);big.textContent=Math.round(pc*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tick)})(t0);
+}
+
+$("#allN").textContent=Q.length+" décrets";
+document.querySelectorAll(".cta").forEach(b=>b.onclick=()=>start(+b.dataset.n));
+$("#by").onclick=()=>answer(1);
+$("#bn").onclick=()=>answer(-1);
+$("#bs").onclick=()=>answer(0);
+$("#undo").onclick=undo;
+document.addEventListener("keydown",e=>{
+  if(play.hidden)return;
+  if(e.key==="ArrowRight")answer(1);
+  else if(e.key==="ArrowLeft")answer(-1);
+  else if(e.key==="ArrowUp"){e.preventDefault();answer(0)}
+  else if(e.key==="Backspace"||e.key==="ArrowDown"){e.preventDefault();undo()}
+});
+}
+</script>
+</body></html>
